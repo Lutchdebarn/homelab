@@ -1,0 +1,22 @@
+*.home.debarnotlucas.com {
+	tls {
+		dns cloudflare {env.CF_API_TOKEN}
+		propagation_delay 30s
+		propagation_timeout -1
+	}
+
+	@pihole host pihole.home.debarnotlucas.com
+	handle @pihole {
+		redir / /admin/
+		reverse_proxy host.docker.internal:8080
+	}
+
+	@kuma host kuma.home.debarnotlucas.com
+	handle @kuma {
+		reverse_proxy uptime-kuma:3001
+	}
+
+	handle {
+		abort
+	}
+}
