@@ -58,13 +58,7 @@ const commands: Record<string, Command> = {
   homelab: {
     desc: T.desc.homelab,
     run: () => [
-      [accent("Raspberry Pi 3 B+"), dim(T.ram)],
-      [branch("├─ "), "Pi-hole ", dim("→"), " dnscrypt-proxy ", dim("→"), " Cloudflare ", dim(T.doh)],
-      [branch("├─ "), "Caddy ", dim(T.caddy)],
-      [branch("├─ "), "Uptime Kuma ", dim("→"), " ntfy ", dim(T.kuma)],
-      [branch("├─ "), "Tailscale ", dim(T.tailscale)],
-      [branch("├─ "), "Ansible ", dim(T.ansible)],
-      [branch("└─ "), "cloudflared ", dim("→"), " ", accent(T.thisPage), dim(T.measure), cmd("ping"), dim(")")],
+      ...homelabTree([dim(T.measure), cmd("ping"), dim(")")]),
       [{ text: "github.com/Lutchdebarn/homelab →", href: "https://github.com/Lutchdebarn/homelab", cls: "t-link-strong" }],
     ],
   },
@@ -104,16 +98,18 @@ const commands: Record<string, Command> = {
   },
   ping: {
     desc: T.desc.ping,
-    run: () => {
+    run: (_args, term) => {
       // The reply line is reserved now and filled later, so it never lands under another command
-      const reply = h("span", { class: "t-dim", "aria-live": "polite" }, "…");
-      void measureLatency(4).then((ms) =>
+      const reply = h("span", { class: "t-dim" }, "…");
+      void measureLatency(4).then((ms) => {
         reply.replaceChildren(
           ...(ms === null
             ? [T.pingDown]
             : [T.pingOk[0], renderSeg(accent("Raspberry Pi, Lausanne")), `${T.pingOk[1]}${ms} ms`]),
-        ),
-      );
+        );
+        term.setLatency(ms);
+        term.reveal();
+      });
       return [[dim(T.pingStart)], [reply]];
     },
   },
@@ -143,6 +139,19 @@ const commands: Record<string, Command> = {
   },
 };
 
+/** The homelab as a tree, shared by the `homelab` command and the project block on the page. */
+export function homelabTree(lastLine: Seg[]): Output {
+  return [
+    [accent("Raspberry Pi 3 B+"), dim(T.ram)],
+    [branch("├─ "), "Pi-hole ", dim("→"), " dnscrypt-proxy ", dim("→"), " Cloudflare ", dim(T.doh)],
+    [branch("├─ "), "Caddy ", dim(T.caddy)],
+    [branch("├─ "), "Uptime Kuma ", dim("→"), " ntfy ", dim(T.kuma)],
+    [branch("├─ "), "Tailscale ", dim(T.tailscale)],
+    [branch("├─ "), "Ansible ", dim(T.ansible)],
+    [branch("└─ "), "cloudflared ", dim("→"), " ", accent(T.thisPage), ...lastLine],
+  ];
+}
+
 export class Terminal {
   readonly root: HTMLElement;
   readonly history: string[] = [];
@@ -151,6 +160,7 @@ export class Terminal {
   private readonly input: HTMLInputElement;
   private readonly status: HTMLElement;
   private latencyLine: HTMLElement | null = null;
+  readonly latencyListeners: ((ms: number | null) => void)[] = [];
   private block: HTMLElement | null = null;
   private cursor = 0;
 
@@ -171,7 +181,7 @@ export class Terminal {
     const run = h("button", { type: "button", class: "t-run", "aria-label": T.run }, enterIcon());
     run.addEventListener("click", () => this.exec(this.input.value));
 
-    this.output = h("div", { class: "t-output" });
+    this.output = h("div", { class: "t-output", role: "log" });
     this.body = h(
       "div",
       { class: "t-body" },
@@ -214,7 +224,12 @@ export class Terminal {
 
   /** Signature: the real response time of the Pi, shown in the title bar. */
   async connect(): Promise<void> {
-    const ms = await measureLatency();
+    this.setLatency(await measureLatency());
+  }
+
+  /** Updates every place that shows the latency: title bar, welcome line and any listener. */
+  setLatency(ms: number | null): void {
+    for (const listener of this.latencyListeners) listener(ms);
     this.status.dataset.state = ms === null ? "down" : "up";
     this.status.textContent = ms === null ? T.down : `Raspberry Pi, Lausanne · ${ms} ms`;
     this.status.title = ms === null ? T.downTitle : T.upTitle;
@@ -257,7 +272,7 @@ export class Terminal {
   }
 
   /** Shows the start of the new output when it is taller than the terminal, else scrolls to the end. */
-  private reveal(): void {
+  reveal(): void {
     const block = this.block;
     if (!block || !block.isConnected) return;
     const fits = block.offsetHeight + 40 <= this.body.clientHeight;
@@ -318,7 +333,7 @@ export class Terminal {
   }
 }
 
-function renderLine(line: Line): HTMLElement {
+export function renderLine(line: Line): HTMLElement {
   const [first, ...rest] = line;
   if (typeof first === "object" && !(first instanceof Node) && first.cls === "t-branch") {
     return h("div", { class: "t-line t-tree" }, renderSeg(first), h("span", {}, ...rest.map(renderSeg)));

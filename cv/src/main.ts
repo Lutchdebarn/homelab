@@ -8,7 +8,7 @@ import "./style.css";
 import type { Entry } from "./data";
 import { content, t } from "./i18n";
 import { externalLink, h } from "./dom";
-import { Terminal } from "./terminal";
+import { homelabTree, renderLine, Terminal } from "./terminal";
 
 const { education, experience, extras, languages, profile, projects, skills } = content;
 
@@ -62,6 +62,30 @@ function arrowIcon(): SVGElement {
 }
 
 const terminal = new Terminal();
+
+/** The homelab gets its own block: it is the server this page runs on, with the latency measured live. */
+function homelabFeature(p: Entry): HTMLElement {
+  const live = h("span", { class: "t-accent" }, " · … ms");
+  terminal.latencyListeners.push((ms) => {
+    live.textContent = ms === null ? t.feature.down : ` · ${ms}${t.feature.now}`;
+  });
+  return h(
+    "article",
+    { class: "feature", "aria-labelledby": "feature-title" },
+    h("p", { class: "feature-meta" }, `${p.place} · ${p.period}`),
+    h("h3", { id: "feature-title" }, p.title),
+    h("ul", { class: "entry-points" }, ...p.points.map((pt) => h("li", {}, pt))),
+    h("div", { class: "feature-tree", "aria-label": "Architecture" }, ...homelabTree([live]).map(renderLine)),
+    p.tags && h("ul", { class: "tags", "aria-label": t.tagsLabel }, ...p.tags.map((tag) => h("li", {}, tag))),
+    h("div", { class: "actions" }, secondaryButton(t.feature.repo, "https://github.com/Lutchdebarn/homelab")),
+  );
+}
+
+function secondaryButton(label: string, href: string): HTMLElement {
+  const a = externalLink(label, href, "button-secondary");
+  a.append(arrowIcon());
+  return a;
+}
 
 const hero = h(
   "header",
@@ -161,7 +185,7 @@ app.id = "top";
 app.replaceChildren(
   nav,
   hero,
-  section("projets", t.nav.projets, entryList(projects)),
+  section("projets", t.nav.projets, homelabFeature(projects[0]), entryList(projects.slice(1))),
   section("experience", t.nav.experience, h("p", { class: "section-intro" }, t.experienceIntro), entryList(experience, true)),
   section("competences", t.nav.competences, skillsGrid, more),
   section("formation", t.nav.formation, entryList(education)),

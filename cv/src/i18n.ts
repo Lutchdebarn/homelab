@@ -17,6 +17,7 @@ const strings = {
     tagsLabel: "Technologies",
     footer: "Cette page est servie depuis un Raspberry Pi à Lausanne, via un Cloudflare Tunnel. ",
     source: "Code source",
+    feature: { now: " ms maintenant", repo: "Voir le repo homelab", down: " · Pi injoignable" },
     experienceIntro: "Avant 42 : des métiers de terrain où la rigueur, les procédures et le contact client comptent.",
     closing: {
       title: "Tout le code est public",
@@ -33,7 +34,7 @@ const strings = {
       downTitle: "Le Pi n'a pas répondu",
       upTitle: "Temps de réponse mesuré à l'instant : ton navigateur → Cloudflare → tunnel → Pi",
       welcome: "Bienvenue dans le terminal de mon homelab.",
-      hint: ["C'est un vrai terminal : tape ", " ou clique sur une commande."],
+      hint: ["Ce terminal est un mini-shell écrit en TypeScript : tape ", " ou clique sur une commande."],
       placeholder: "tape help…",
       measuring: "Mesure du trajet jusqu'au Pi…",
       latency: ["Réponse du Pi à Lausanne : ", " ms, mesurée à l'instant depuis ton navigateur. Refaire : "],
@@ -87,6 +88,7 @@ const strings = {
     tagsLabel: "Technologies",
     footer: "This page is served from a Raspberry Pi in Lausanne, through a Cloudflare Tunnel. ",
     source: "Source code",
+    feature: { now: " ms right now", repo: "See the homelab repo", down: " · Pi unreachable" },
     experienceIntro: "Before 42: hands-on jobs where rigor, procedures and customer contact matter.",
     closing: {
       title: "All the code is public",
@@ -103,7 +105,7 @@ const strings = {
       downTitle: "The Pi did not answer",
       upTitle: "Response time measured just now: your browser → Cloudflare → tunnel → Pi",
       welcome: "Welcome to the terminal of my homelab.",
-      hint: ["This is a real terminal: type ", " or click a command."],
+      hint: ["This is a small shell written in TypeScript: type ", " or click a command."],
       placeholder: "type help…",
       measuring: "Measuring the path to the Pi…",
       latency: ["Reply from the Pi in Lausanne: ", " ms, measured just now from your browser. Again: "],
