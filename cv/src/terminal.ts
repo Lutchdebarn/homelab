@@ -158,12 +158,16 @@ export class Terminal {
       enterkeyhint: "send",
     }) as HTMLInputElement;
 
+    // Phones don't always show an Enter key, so the prompt gets its own run button
+    const run = h("button", { type: "button", class: "t-run", "aria-label": "Exécuter la commande" }, "↵");
+    run.addEventListener("click", () => this.exec(this.input.value));
+
     this.output = h("div", { class: "t-output", "aria-live": "polite" });
     this.body = h(
       "div",
       { class: "t-body" },
       this.output,
-      h("label", { class: "t-line t-prompt-line" }, h("span", { class: "t-prompt" }, PROMPT), this.input),
+      h("div", { class: "t-line t-prompt-line" }, h("span", { class: "t-prompt" }, PROMPT), this.input, run),
     );
 
     const chips = h(
