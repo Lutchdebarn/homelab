@@ -1,4 +1,4 @@
-import { education, experience, profile, projects, skills } from "./data";
+import { content, t } from "./i18n";
 import { externalLink, h } from "./dom";
 import { measureLatency } from "./latency";
 
@@ -13,6 +13,8 @@ interface Command {
   run: (args: string[], term: Terminal) => Output | void;
 }
 
+const { education, experience, profile, projects, skills } = content;
+const T = t.term;
 const PROMPT = "lucas@homelab:~$";
 const dim = (text: string): Seg => ({ text, cls: "t-dim" });
 const accent = (text: string): Seg => ({ text, cls: "t-accent" });
@@ -27,112 +29,112 @@ const FILES: Record<string, string> = {
 
 const commands: Record<string, Command> = {
   help: {
-    desc: "liste des commandes",
+    desc: T.desc.help,
     run: () => [
-      ["Commandes disponibles :"],
+      [T.helpTitle],
       ...Object.entries(commands)
         .filter(([, c]) => !c.hidden)
         .map(([name, c]): Line => ["  ", cmd(name), " ".repeat(Math.max(1, 12 - name.length)), dim(c.desc)]),
-      [dim("Astuces : Tab complète, ↑ ↓ pour l'historique.")],
+      [dim(T.helpTips)],
     ],
   },
   whoami: {
-    desc: "qui suis-je ?",
+    desc: T.desc.whoami,
     run: () => [[accent(profile.name), " · ", profile.role], [dim(`${profile.location} · ${profile.availability}`)]],
   },
   about: {
-    desc: "présentation",
+    desc: T.desc.about,
     run: () => profile.summary.map((s) => [s]),
   },
   projects: {
-    desc: "projets principaux",
+    desc: T.desc.projects,
     run: () => [
       ...projects.map((p): Line => [accent("▸ "), p.title, dim(`  (${p.period})`)]),
-      [dim("Détail du homelab : "), cmd("homelab")],
+      [dim(T.projectsMore), cmd("homelab")],
     ],
   },
   homelab: {
-    desc: "le serveur qui sert cette page",
+    desc: T.desc.homelab,
     run: () => [
-      [accent("Raspberry Pi 3 B+"), dim(" · Debian 13 · 1 Go de RAM")],
-      ["├─ Pi-hole ", dim("→"), " dnscrypt-proxy ", dim("→"), " Cloudflare ", dim("(DNS chiffré, DoH)")],
-      ["├─ Caddy ", dim("(reverse proxy, TLS wildcard via DNS-01)")],
-      ["├─ Uptime Kuma ", dim("→"), " ntfy ", dim("(alertes sur le téléphone)")],
-      ["├─ Tailscale ", dim("(accès distant, aucun port ouvert)")],
-      ["├─ Ansible ", dim("(toute la config décrite en code)")],
-      ["└─ cloudflared ", dim("→"), " ", accent("cette page"), dim("  (mesure : "), cmd("ping"), dim(")")],
+      [accent("Raspberry Pi 3 B+"), dim(T.ram)],
+      ["├─ Pi-hole ", dim("→"), " dnscrypt-proxy ", dim("→"), " Cloudflare ", dim(T.doh)],
+      ["├─ Caddy ", dim(T.caddy)],
+      ["├─ Uptime Kuma ", dim("→"), " ntfy ", dim(T.kuma)],
+      ["├─ Tailscale ", dim(T.tailscale)],
+      ["├─ Ansible ", dim(T.ansible)],
+      ["└─ cloudflared ", dim("→"), " ", accent(T.thisPage), dim(T.measure), cmd("ping"), dim(")")],
       [{ text: "github.com/Lutchdebarn/homelab", href: "https://github.com/Lutchdebarn/homelab" }],
     ],
   },
   skills: {
-    desc: "compétences techniques",
+    desc: T.desc.skills,
     run: () =>
       skills.flatMap((g): Output => [
         [accent(g.name)],
         ["  " + g.items.join(", ")],
-        ...(g.learning ? [[dim("  en cours : " + g.learning.join(", "))]] : []),
+        ...(g.learning ? [[dim(T.learning + g.learning.join(", "))]] : []),
       ]),
   },
   experience: {
-    desc: "parcours professionnel",
+    desc: T.desc.experience,
     run: () => [
       ...experience.map((e): Line => [dim(e.period.padEnd(11)), e.title, dim(` · ${e.place}`)]),
       ...education.slice(0, 1).map((e): Line => [dim(e.period.padEnd(11)), e.title, dim(` · ${e.place}`)]),
     ],
   },
   contact: {
-    desc: "me contacter",
+    desc: T.desc.contact,
     run: () => profile.links.map((l): Line => [l.label.padEnd(14), { text: l.href.replace("https://", ""), href: l.href }]),
   },
   ls: {
-    desc: "lister les fichiers",
+    desc: T.desc.ls,
     run: () => [[Object.keys(FILES).join("  ")]],
   },
   cat: {
-    desc: "afficher un fichier",
+    desc: T.desc.cat,
     run: (args, term) => {
       const file = args[0];
-      if (!file) return [["cat: il manque un nom de fichier (essaie ", cmd("ls"), ")"]];
+      if (!file) return [[T.catMissing[0], cmd("ls"), T.catMissing[1]]];
       const target = FILES[file];
-      if (!target) return [[`cat: ${file}: fichier introuvable`]];
+      if (!target) return [[`cat: ${file}${T.catNotFound}`]];
       return commands[target].run([], term);
     },
   },
   ping: {
-    desc: "mesurer le trajet jusqu'au Pi",
+    desc: T.desc.ping,
     run: (_args, term) => {
-      term.print([[dim("PING pihole (toi → Cloudflare → tunnel → Raspberry Pi)")]]);
+      term.print([[dim(T.pingStart)]]);
       void measureLatency(4).then((ms) =>
         term.print(
           ms === null
-            ? [["Le Pi ne répond pas."]]
-            : [["Réponse de ", accent("Raspberry Pi, Lausanne"), ` : meilleur temps ${ms} ms`]],
+            ? [[T.pingDown]]
+            : [[T.pingOk[0], accent("Raspberry Pi, Lausanne"), `${T.pingOk[1]}${ms} ms`]],
         ),
       );
     },
   },
   clear: {
-    desc: "effacer le terminal",
+    desc: T.desc.clear,
     run: (_args, term) => term.clear(),
   },
   history: { desc: "", hidden: true, run: (_a, term) => term.history.map((c, i) => [dim(String(i + 1).padStart(3) + "  "), c]) },
   pwd: { desc: "", hidden: true, run: () => [["/home/lucas"]] },
-  cd: { desc: "", hidden: true, run: () => [["cd: inutile, tout est déjà ici."]] },
-  date: { desc: "", hidden: true, run: () => [[new Date().toLocaleString("fr-CH")]] },
+  cd: { desc: "", hidden: true, run: () => [[T.cd]] },
+  date: { desc: "", hidden: true, run: () => [[new Date().toLocaleString(T.locale)]] },
   uname: { desc: "", hidden: true, run: () => [["Linux pihole aarch64 GNU/Linux · Raspberry Pi 3 B+"]] },
   echo: { desc: "", hidden: true, run: (args) => [[args.join(" ")]] },
   sudo: {
     desc: "",
     hidden: true,
-    run: () => [["lucas n'est pas dans le fichier sudoers. Cet incident sera signalé."]],
+    run: () => [[T.sudo]],
   },
-  rm: { desc: "", hidden: true, run: () => [["rm: permission refusée. Bien essayé."]] },
+  rm: { desc: "", hidden: true, run: () => [[T.rm]] },
   exit: {
     desc: "",
     hidden: true,
     run: () => {
       document.getElementById("projets")?.scrollIntoView({ behavior: "smooth" });
-      return [["Pas si vite, la suite du CV est juste en dessous."]];
+      return [[T.exit]];
     },
   },
 };
@@ -147,19 +149,20 @@ export class Terminal {
   private cursor = 0;
 
   constructor() {
-    this.status = h("span", { class: "t-status", "data-state": "pending" }, "connexion au Pi…");
+    this.status = h("span", { class: "t-status", "data-state": "pending" }, T.connecting);
     this.input = h("input", {
       class: "t-input",
       type: "text",
       autocomplete: "off",
       autocapitalize: "off",
       spellcheck: "false",
-      "aria-label": "Commande",
+      "aria-label": T.input,
       enterkeyhint: "send",
+      placeholder: T.placeholder,
     }) as HTMLInputElement;
 
     // Phones don't always show an Enter key, so the prompt gets its own run button
-    const run = h("button", { type: "button", class: "t-run", "aria-label": "Exécuter la commande" }, "↵");
+    const run = h("button", { type: "button", class: "t-run", "aria-label": T.run }, "↵");
     run.addEventListener("click", () => this.exec(this.input.value));
 
     this.output = h("div", { class: "t-output", "aria-live": "polite" });
@@ -172,7 +175,7 @@ export class Terminal {
 
     const chips = h(
       "div",
-      { class: "t-chips", "aria-label": "Commandes rapides" },
+      { class: "t-chips", "aria-label": T.quick },
       ...["whoami", "projects", "homelab", "skills", "contact"].map((name) => {
         const b = h("button", { type: "button", class: "t-chip" }, name);
         b.addEventListener("click", () => this.exec(name));
@@ -182,7 +185,7 @@ export class Terminal {
 
     this.root = h(
       "section",
-      { class: "term", "aria-label": "Terminal interactif" },
+      { class: "term", "aria-label": T.region },
       h("div", { class: "t-bar" }, h("span", {}, "lucas@homelab: ~"), this.status),
       this.body,
       chips,
@@ -197,31 +200,23 @@ export class Terminal {
     this.input.addEventListener("keydown", (e) => this.onKey(e));
   }
 
-  /** Types a command letter by letter, then runs it. */
-  async boot(command: string): Promise<void> {
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!reduced) {
-      await sleep(500);
-      for (const ch of command) {
-        this.input.value += ch;
-        await sleep(70 + Math.random() * 60);
-      }
-      await sleep(250);
-    }
-    this.input.value = "";
-    this.run(command, false);
-    this.print([[dim("Tape "), cmd("help"), dim(" ou clique sur une commande.")]]);
+  /** Invites the visitor to type, instead of running a command on its own. */
+  welcome(): void {
+    this.print([
+      [accent(T.welcome)],
+      [dim(T.hint[0]), cmd("help"), dim(T.hint[1])],
+    ]);
   }
 
   /** Signature: the real response time of the Pi, shown in the title bar. */
   async connect(): Promise<void> {
     const ms = await measureLatency();
     this.status.dataset.state = ms === null ? "down" : "up";
-    this.status.textContent = ms === null ? "Pi injoignable" : `Raspberry Pi, Lausanne · ${ms} ms`;
+    this.status.textContent = ms === null ? T.down : `Raspberry Pi, Lausanne · ${ms} ms`;
     this.status.title =
       ms === null
-        ? "Le Pi n'a pas répondu"
-        : "Temps de réponse mesuré à l'instant : ton navigateur → Cloudflare → tunnel → Pi";
+        ? T.downTitle
+        : T.upTitle;
   }
 
   exec(line: string): void {
@@ -243,7 +238,7 @@ export class Terminal {
     const [name, ...args] = trimmed.split(/\s+/);
     const command = commands[name.toLowerCase()];
     if (!command) {
-      this.print([[`${name}: commande introuvable. Tape `, cmd("help"), "."]]);
+      this.print([[`${name}${T.notFound}`, cmd("help"), "."]]);
       return;
     }
     const out = command.run(args, this);
@@ -309,6 +304,3 @@ function renderSeg(seg: Seg): Node {
   return h("span", { class: seg.cls ?? "" }, seg.text);
 }
 
-function sleep(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}

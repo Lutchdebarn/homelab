@@ -45,7 +45,7 @@ export const projects: Entry[] = [
       "Reverse proxy Caddy, certificat wildcard Let's Encrypt par challenge DNS-01",
       "Accès distant par VPN maillé Tailscale, aucun port ouvert sur la box",
       "Monitoring Uptime Kuma + dead man's switch externe, alertes testées par de vraies pannes",
-      "Configuration décrite en code avec Ansible, sauvegardes automatisées",
+      "Sauvegardes automatisées, configuration en cours de migration vers Ansible",
     ],
     tags: ["Linux", "Docker", "Ansible", "DNS", "TLS", "Tailscale"],
     link: { label: "Voir le repo", href: "https://github.com/Lutchdebarn/homelab" },
@@ -163,8 +163,8 @@ export const education: Entry[] = [
 export const skills: SkillGroup[] = [
   {
     name: "Systèmes & DevOps",
-    items: ["Linux / Unix", "Docker, Docker Compose", "Ansible", "GitHub Actions (CI/CD)", "Git"],
-    learning: ["Prometheus", "Grafana", "Vault"],
+    items: ["Linux / Unix", "Docker, Docker Compose", "GitHub Actions (CI/CD)", "Git"],
+    learning: ["Ansible", "Prometheus", "Grafana", "Vault"],
   },
   {
     name: "Réseau & web",
