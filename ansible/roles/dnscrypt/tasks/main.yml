@@ -1,0 +1,22 @@
+- name: dnscrypt-proxy installé
+  ansible.builtin.apt:
+    name: dnscrypt-proxy
+    state: present
+
+- name: Socket sur le port {{ dnscrypt_port }}
+  ansible.builtin.template:
+    src: port.conf.j2
+    dest: /etc/systemd/system/dnscrypt-proxy.socket.d/port.conf
+    mode: "0644"
+  notify: Redémarrer dnscrypt
+
+- name: Réglages dnscrypt-proxy.toml
+  ansible.builtin.lineinfile:
+    path: /etc/dnscrypt-proxy/dnscrypt-proxy.toml
+    regexp: "^{{ item.key }} ="
+    line: "{{ item.key }} = {{ item.value }}"
+  loop:
+    - { key: listen_addresses, value: "[]" }
+    - { key: server_names, value: "{{ dnscrypt_servers }}" }
+    - { key: bootstrap_resolvers, value: "{{ dnscrypt_bootstrap }}" }
+  notify: Redémarrer dnscrypt

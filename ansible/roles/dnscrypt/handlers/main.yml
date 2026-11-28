@@ -1,0 +1,5 @@
+- name: Redémarrer dnscrypt
+  ansible.builtin.systemd:
+    name: dnscrypt-proxy.socket
+    state: restarted
+    daemon_reload: true

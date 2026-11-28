@@ -1,6 +1,8 @@
 - name: Base du Pi
   hosts: homelab
   become: true
+  roles:
+    - dnscrypt
 
   tasks:
     - name: Outils de base installés
