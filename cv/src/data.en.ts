@@ -31,7 +31,6 @@ export const projects: Entry[] = [
       "Automatic backups, configuration moving to Ansible",
     ],
     tags: ["Linux", "Docker", "Ansible", "DNS", "TLS", "Tailscale"],
-    link: { label: "See the repo", href: "https://github.com/Lutchdebarn/homelab" },
   },
   {
     period: "2026",

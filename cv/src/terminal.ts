@@ -59,7 +59,6 @@ const commands: Record<string, Command> = {
     desc: T.desc.homelab,
     run: () => [
       ...homelabTree([dim(T.measure), cmd("ping"), dim(")")]),
-      [{ text: "github.com/Lutchdebarn/homelab →", href: "https://github.com/Lutchdebarn/homelab", cls: "t-link-strong" }],
     ],
   },
   skills: {
@@ -159,7 +158,6 @@ export class Terminal {
   private readonly output: HTMLElement;
   private readonly input: HTMLInputElement;
   private readonly status: HTMLElement;
-  private latencyLine: HTMLElement | null = null;
   readonly latencyListeners: ((ms: number | null) => void)[] = [];
   private block: HTMLElement | null = null;
   private cursor = 0;
@@ -216,29 +214,17 @@ export class Terminal {
     this.input.addEventListener("keydown", (e) => this.onKey(e));
   }
 
-  /** Invites the visitor to type, instead of running a command on its own. */
-  welcome(): void {
-    this.latencyLine = h("span", { class: "t-dim" }, T.measuring);
-    this.print([[accent(T.welcome)], [this.latencyLine], [dim(T.hint[0]), cmd("help"), dim(T.hint[1])]]);
-  }
-
   /** Signature: the real response time of the Pi, shown in the title bar. */
   async connect(): Promise<void> {
     this.setLatency(await measureLatency());
   }
 
-  /** Updates every place that shows the latency: title bar, welcome line and any listener. */
+  /** Updates every place that shows the latency: title bar and any listener. */
   setLatency(ms: number | null): void {
     for (const listener of this.latencyListeners) listener(ms);
     this.status.dataset.state = ms === null ? "down" : "up";
     this.status.textContent = ms === null ? T.down : `Raspberry Pi, Lausanne · ${ms} ms`;
     this.status.title = ms === null ? T.downTitle : T.upTitle;
-    // The proof, said in a full sentence in the welcome output
-    this.latencyLine?.replaceChildren(
-      ...(ms === null
-        ? [T.latencyDown]
-        : [T.latency[0], renderSeg(accent(String(ms))), T.latency[1], renderSeg(cmd("ping"))]),
-    );
   }
 
   exec(line: string): void {
