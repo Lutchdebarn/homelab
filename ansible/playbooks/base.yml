@@ -1,0 +1,24 @@
+- name: Base du Pi
+  hosts: homelab
+  become: true
+
+  tasks:
+    - name: Outils de base installés
+      ansible.builtin.apt:
+        name: [git, curl, htop]
+        state: present
+
+    - name: SSH par clé uniquement
+      ansible.builtin.copy:
+        src: "{{ playbook_dir }}/../../system/ssh/00-no-password.conf"
+        dest: /etc/ssh/sshd_config.d/00-no-password.conf
+        owner: root
+        group: root
+        mode: "0644"
+      notify: Redémarrer SSH
+
+  handlers:
+    - name: Redémarrer SSH
+      ansible.builtin.service:
+        name: ssh
+        state: restarted
