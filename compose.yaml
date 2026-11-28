@@ -9,7 +9,8 @@ services:
       - "443:443/udp"
     extra_hosts:
       - "host.docker.internal:host-gateway"
-    env_file: .env
+    environment:
+      CF_API_TOKEN: ${CF_API_TOKEN}
     volumes:
       - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
@@ -21,6 +22,38 @@ services:
     restart: unless-stopped
     volumes:
       - kuma_data:/app/data
+
+  # Public side: only the CV and the tunnel, on their own network.
+  # cloudflared cannot reach Caddy, Kuma or Pi-hole from here.
+  cv:
+    build: ./cv
+    container_name: cv
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - public
+
+  cloudflared:
+    image: cloudflare/cloudflared:2026.11.2
+    container_name: cloudflared
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN}
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      - cv
+    networks:
+      - public
+
+networks:
+  public:
 
 volumes:
   caddy_data:
