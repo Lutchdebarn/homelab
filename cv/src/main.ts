@@ -42,7 +42,7 @@ function section(id: string, title: string, ...content: (HTMLElement | false)[])
   return h("section", { id, class: "section", "aria-labelledby": `${id}-title` }, h("h2", { id: `${id}-title` }, title), ...content.filter(Boolean) as HTMLElement[]);
 }
 
-/** The one primary action of the page: open the homelab repo. */
+/** The one primary action of the page: open the GitHub profile. */
 function primaryButton(label: string, href: string): HTMLElement {
   const a = externalLink(label, href, "button-primary");
   a.append(arrowIcon());
@@ -80,8 +80,13 @@ const hero = h(
     h(
       "div",
       { class: "actions" },
-      primaryButton(profile.repo.label, profile.repo.href),
-      h("ul", { class: "links" }, ...profile.links.map((l) => h("li", {}, externalLink(l.label, l.href)))),
+      primaryButton(profile.github.label, profile.github.href),
+      // GitHub is already the primary button, so only the other links stay here
+      h(
+        "ul",
+        { class: "links" },
+        ...profile.links.filter((l) => l.href !== profile.github.href).map((l) => h("li", {}, externalLink(l.label, l.href))),
+      ),
     ),
   ),
   terminal.root,
@@ -135,7 +140,7 @@ const closing = h(
   h(
     "div",
     { class: "actions" },
-    primaryButton(profile.repo.label, profile.repo.href),
+    primaryButton(profile.github.label, profile.github.href),
     externalLink(t.closing.contact, linkedin.href, "secondary-link"),
   ),
 );

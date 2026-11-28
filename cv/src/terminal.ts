@@ -65,7 +65,7 @@ const commands: Record<string, Command> = {
       [branch("├─ "), "Tailscale ", dim(T.tailscale)],
       [branch("├─ "), "Ansible ", dim(T.ansible)],
       [branch("└─ "), "cloudflared ", dim("→"), " ", accent(T.thisPage), dim(T.measure), cmd("ping"), dim(")")],
-      [{ text: "github.com/Lutchdebarn/homelab →", href: profile.repo.href, cls: "t-link-strong" }],
+      [{ text: "github.com/Lutchdebarn/homelab →", href: "https://github.com/Lutchdebarn/homelab", cls: "t-link-strong" }],
     ],
   },
   skills: {

@@ -20,7 +20,7 @@ const strings = {
     experienceIntro: "Avant 42 : des métiers de terrain où la rigueur, les procédures et le contact client comptent.",
     closing: {
       title: "Tout le code est public",
-      text: "Le homelab, ce site et leur configuration sont sur GitHub. Le plus simple pour juger mon travail, c'est de lire le repo.",
+      text: "Le homelab, ce site et leur configuration sont sur GitHub. Le plus simple pour juger mon travail, c'est d'aller voir le code.",
       contact: "Me contacter sur LinkedIn",
     },
     term: {
@@ -90,7 +90,7 @@ const strings = {
     experienceIntro: "Before 42: hands-on jobs where rigor, procedures and customer contact matter.",
     closing: {
       title: "All the code is public",
-      text: "The homelab, this site and their configuration are on GitHub. The best way to judge my work is to read the repo.",
+      text: "The homelab, this site and their configuration are on GitHub. The best way to judge my work is to look at the code.",
       contact: "Contact me on LinkedIn",
     },
     term: {

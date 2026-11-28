@@ -15,7 +15,7 @@ web
 
 A personal CV site for Lucas Debarnot, a 42 Lausanne student looking for a junior Linux / DevOps administrator job or an internship in the canton of Vaud.
 
-Success: the visitor opens the homelab repository (github.com/Lutchdebarn/homelab) and sees the real work behind the claims. Contact through LinkedIn follows from that.
+Success: the visitor opens Lucas's GitHub profile (github.com/Lutchdebarn), the primary button, and from there the homelab repository with the real work behind the claims. Contact through LinkedIn follows from that.
 
 ## Positioning
 
@@ -58,7 +58,7 @@ The page is itself a proof of skill. It is served from Lucas's own Raspberry Pi 
 1. **Show, then tell.** Every claim should point to something the reader can check: the repo, the live latency, the running site.
 2. **Depth for the technical reader, clarity for the quick scan.** The first screen must make sense in seconds; the detail rewards the tech lead who keeps reading.
 3. **Honest over impressive.** "In progress" is a strength when it is true.
-4. **The homelab is the hero.** The path to the repo should always be obvious.
+4. **The homelab is the hero.** The path to GitHub, and from it to the homelab repo, should always be obvious.
 5. **Light and fast on a Raspberry Pi.** No dependency or asset the Pi or the CSP cannot serve.
 
 ## Accessibility & Inclusion

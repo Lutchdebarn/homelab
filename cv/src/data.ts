@@ -32,7 +32,7 @@ export const profile = {
     { label: "GitHub", href: "https://github.com/Lutchdebarn" },
     { label: "LinkedIn", href: "https://www.linkedin.com/in/lucas-debarnot" },
   ] satisfies Link[],
-  repo: { label: "Voir le homelab sur GitHub", href: "https://github.com/Lutchdebarn/homelab" } satisfies Link,
+  github: { label: "Voir mon GitHub", href: "https://github.com/Lutchdebarn" } satisfies Link,
 };
 
 export const projects: Entry[] = [
