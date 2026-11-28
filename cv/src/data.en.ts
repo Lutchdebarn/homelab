@@ -14,8 +14,8 @@ export const profile = {
   links: [
     { label: "GitHub", href: "https://github.com/Lutchdebarn" },
     { label: "LinkedIn", href: "https://www.linkedin.com/in/lucas-debarnot" },
-    { label: "Homelab repo", href: "https://github.com/Lutchdebarn/homelab" },
   ] satisfies Link[],
+  github: { label: "See my GitHub", href: "https://github.com/Lutchdebarn" } satisfies Link,
 };
 
 export const projects: Entry[] = [
@@ -71,7 +71,7 @@ export const projects: Entry[] = [
   {
     period: "2025–26",
     title: "Other 42 projects",
-    place: "C, systems",
+    place: "42 Lausanne",
     points: [
       "minishell (a shell like bash), pipex, philosophers (threads, mutex)",
       "push_swap (sorting algorithm), fract-ol (fractals with MiniLibX)",
