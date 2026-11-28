@@ -77,14 +77,7 @@ function homelabFeature(p: Entry): HTMLElement {
     h("ul", { class: "entry-points" }, ...p.points.map((pt) => h("li", {}, pt))),
     h("div", { class: "feature-tree", "aria-label": "Architecture" }, ...homelabTree([live]).map(renderLine)),
     p.tags && h("ul", { class: "tags", "aria-label": t.tagsLabel }, ...p.tags.map((tag) => h("li", {}, tag))),
-    h("div", { class: "actions" }, secondaryButton(t.feature.repo, "https://github.com/Lutchdebarn/homelab")),
   );
-}
-
-function secondaryButton(label: string, href: string): HTMLElement {
-  const a = externalLink(label, href, "button-secondary");
-  a.append(arrowIcon());
-  return a;
 }
 
 const hero = h(
@@ -155,20 +148,6 @@ const more = h(
   h("div", {}, h("h3", {}, t.sections.interests), h("p", {}, extras.interests.join(" · "))),
 );
 
-const linkedin = profile.links.find((l) => l.label === "LinkedIn")!;
-const closing = h(
-  "section",
-  { class: "closing", "aria-labelledby": "closing-title" },
-  h("h2", { id: "closing-title" }, t.closing.title),
-  h("p", {}, t.closing.text),
-  h(
-    "div",
-    { class: "actions" },
-    primaryButton(profile.github.label, profile.github.href),
-    externalLink(t.closing.contact, linkedin.href, "secondary-link"),
-  ),
-);
-
 const footer = h(
   "footer",
   { class: "footer" },
@@ -189,9 +168,7 @@ app.replaceChildren(
   section("experience", t.nav.experience, h("p", { class: "section-intro" }, t.experienceIntro), entryList(experience, true)),
   section("competences", t.nav.competences, skillsGrid, more),
   section("formation", t.nav.formation, entryList(education)),
-  closing,
   footer,
 );
 
 void terminal.connect();
-terminal.welcome();
