@@ -5,9 +5,12 @@ import "@fontsource/ibm-plex-mono/400.css";
 import "@fontsource/ibm-plex-mono/500.css";
 import "./style.css";
 
-import { education, experience, extras, languages, profile, projects, skills, type Entry } from "./data";
+import type { Entry } from "./data";
+import { content, t } from "./i18n";
 import { externalLink, h } from "./dom";
 import { Terminal } from "./terminal";
+
+const { education, experience, extras, languages, profile, projects, skills } = content;
 
 function entryList(entries: Entry[]): HTMLElement {
   return h(
@@ -24,7 +27,7 @@ function entryList(entries: Entry[]): HTMLElement {
           h("h3", {}, e.title),
           h("p", { class: "entry-place" }, e.place),
           e.points.length > 0 && h("ul", { class: "entry-points" }, ...e.points.map((p) => h("li", {}, p))),
-          e.tags && h("ul", { class: "tags", "aria-label": "Technologies" }, ...e.tags.map((t) => h("li", {}, t))),
+          e.tags && h("ul", { class: "tags", "aria-label": t.tagsLabel }, ...e.tags.map((tag) => h("li", {}, tag))),
           e.link && externalLink(e.link.label + " →", e.link.href, "entry-link"),
         ),
       ),
@@ -65,12 +68,8 @@ const nav = h(
   h(
     "ul",
     {},
-    ...[
-      ["projets", "Projets"],
-      ["experience", "Expérience"],
-      ["competences", "Compétences"],
-      ["formation", "Formation"],
-    ].map(([id, label]) => h("li", {}, h("a", { href: `#${id}` }, label))),
+    ...Object.entries(t.nav).map(([id, label]) => h("li", {}, h("a", { href: `#${id}` }, label))),
+    h("li", {}, h("a", { href: t.switchHref, class: "nav-lang", "aria-label": t.switchTitle, title: t.switchTitle, hreflang: t.switchHref === "/" ? "fr" : "en" }, t.switchLabel)),
   ),
 );
 
@@ -83,7 +82,7 @@ const skillsGrid = h(
       { class: "skill-group" },
       h("h3", {}, g.name),
       h("ul", {}, ...g.items.map((i) => h("li", {}, i))),
-      g.learning && h("p", { class: "learning" }, "En cours : " + g.learning.join(", ")),
+      g.learning && h("p", { class: "learning" }, t.learning + g.learning.join(", ")),
     ),
   ),
 );
@@ -94,11 +93,11 @@ const more = h(
   h(
     "div",
     {},
-    h("h3", {}, "Langues"),
+    h("h3", {}, t.sections.languages),
     h("ul", { class: "plain" }, ...languages.map((l) => h("li", {}, l.name, h("span", { class: "muted" }, " · " + l.level)))),
   ),
-  h("div", {}, h("h3", {}, "Permis"), h("p", {}, extras.permits)),
-  h("div", {}, h("h3", {}, "Centres d'intérêt"), h("p", {}, extras.interests.join(" · "))),
+  h("div", {}, h("h3", {}, t.sections.permits), h("p", {}, extras.permits)),
+  h("div", {}, h("h3", {}, t.sections.interests), h("p", {}, extras.interests.join(" · "))),
 );
 
 const footer = h(
@@ -107,8 +106,8 @@ const footer = h(
   h(
     "p",
     {},
-    "Cette page est servie depuis un Raspberry Pi à Lausanne, via un Cloudflare Tunnel. ",
-    externalLink("Code source", "https://github.com/Lutchdebarn/homelab"),
+    t.footer,
+    externalLink(t.source, "https://github.com/Lutchdebarn/homelab"),
   ),
 );
 
@@ -117,12 +116,12 @@ app.id = "top";
 app.replaceChildren(
   nav,
   hero,
-  section("projets", "Projets", entryList(projects)),
-  section("experience", "Expérience", entryList(experience)),
-  section("competences", "Compétences", skillsGrid, more),
-  section("formation", "Formation", entryList(education)),
+  section("projets", t.nav.projets, entryList(projects)),
+  section("experience", t.nav.experience, entryList(experience)),
+  section("competences", t.nav.competences, skillsGrid, more),
+  section("formation", t.nav.formation, entryList(education)),
   footer,
 );
 
 void terminal.connect();
-void terminal.boot("homelab");
+terminal.welcome();
