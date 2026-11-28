@@ -277,6 +277,30 @@ p {
   caret-color: var(--term-accent);
 }
 
+.t-run {
+  display: none;
+  flex: none;
+  width: 32px;
+  height: 24px;
+  border: 1px solid var(--term-rule);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--term-accent);
+  font: inherit;
+  cursor: pointer;
+}
+
+/* Touch screens: show the run button, and use 16px so iOS doesn't zoom on focus */
+@media (hover: none) and (pointer: coarse) {
+  .t-run {
+    display: block;
+  }
+
+  .t-input {
+    font-size: 16px;
+  }
+}
+
 .t-dim { color: var(--term-dim); }
 
 /* Signature: live response time of the Pi */
@@ -529,6 +553,14 @@ p {
   .entry {
     grid-template-columns: minmax(0, 1fr);
     gap: 4px;
+  }
+
+  .t-bar > span:first-child {
+    display: none;
+  }
+
+  .t-bar {
+    justify-content: flex-end;
   }
 
   .t-body {
