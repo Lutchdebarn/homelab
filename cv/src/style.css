@@ -30,8 +30,8 @@
     --rule: #272b29;
     --accent: #6cc79a;
     --accent-soft: #1b2b23;
-    --term-bg: #0b0d0c;
-    --term-rule: #222725;
+    --term-bg: #181c1a;
+    --term-rule: #2e3431;
     color-scheme: dark;
   }
 }
@@ -44,8 +44,8 @@
   --rule: #272b29;
   --accent: #6cc79a;
   --accent-soft: #1b2b23;
-  --term-bg: #0b0d0c;
-  --term-rule: #222725;
+  --term-bg: #181c1a;
+  --term-rule: #2e3431;
   color-scheme: dark;
 }
 
@@ -187,13 +187,6 @@ p {
   font-weight: 500;
 }
 
-.status-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: currentColor;
-}
-
 .hero h1 {
   font-size: clamp(40px, 6.4vw, 64px);
   font-weight: 500;
@@ -215,13 +208,45 @@ p {
   display: flex;
   flex-wrap: wrap;
   gap: 8px 24px;
-  margin-top: 24px;
   font-weight: 500;
 }
 
-.links a {
-  text-decoration-color: var(--accent);
-  text-decoration-thickness: 2px;
+/* Primary action: open the homelab repo. Secondary links stay quiet next to it */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 24px;
+  margin-top: 32px;
+}
+
+.button-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--bg);
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color 160ms var(--ease), transform 120ms var(--ease);
+}
+
+.button-primary:hover {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+.button-primary:active {
+  transform: scale(0.98);
+}
+
+.links a,
+.secondary-link {
+  font-weight: 500;
+  text-decoration-color: var(--muted);
 }
 
 /* Terminal */
@@ -250,6 +275,7 @@ p {
 }
 
 .t-body {
+  position: relative;
   height: 240px;
   padding: 12px 16px;
   overflow-y: auto;
@@ -288,8 +314,11 @@ p {
 .t-run {
   display: none;
   flex: none;
-  width: 32px;
-  height: 24px;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 40px;
+  margin-block: -8px;
   border: 1px solid var(--term-rule);
   border-radius: 6px;
   background: transparent;
@@ -301,11 +330,32 @@ p {
 /* Touch screens: show the run button, and use 16px so iOS doesn't zoom on focus */
 @media (hover: none) and (pointer: coarse) {
   .t-run {
-    display: block;
+    display: flex;
   }
 
   .t-input {
     font-size: 16px;
+  }
+
+  /* Touch targets of at least 44px */
+  .t-chip {
+    min-height: 44px;
+    padding: 0 14px;
+  }
+
+  .nav ul a {
+    display: inline-block;
+    padding: 12px 0;
+  }
+
+  .nav ul .nav-lang {
+    padding: 8px 10px;
+  }
+
+  .links a,
+  .secondary-link {
+    display: inline-block;
+    padding: 10px 0;
   }
 }
 
@@ -529,6 +579,99 @@ p {
   color: var(--muted);
 }
 
+/* Terminal: tree lines keep their shape when they wrap */
+.t-tree {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+.t-link-strong {
+  color: var(--term-accent);
+  text-decoration-color: currentColor;
+}
+
+.term:focus-within {
+  border-color: var(--term-accent);
+}
+
+.term :focus-visible {
+  outline-color: var(--term-accent);
+}
+
+.term ::selection {
+  background: #2f4a3b;
+  color: var(--term-ink);
+}
+
+/* Experience: framed as the path before 42, one compact line each */
+.section-intro {
+  max-width: 60ch;
+  color: var(--muted);
+}
+
+.entries-compact {
+  gap: 24px;
+}
+
+.entry-summary {
+  margin-top: 8px;
+  max-width: 68ch;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+/* Closing call to action */
+.closing {
+  padding: clamp(48px, 7vw, 80px) 0;
+  border-top: 1px solid var(--rule);
+}
+
+.closing h2 {
+  font-size: clamp(28px, 4vw, 36px);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.closing p {
+  max-width: 56ch;
+  margin-top: 12px;
+  color: var(--muted);
+}
+
+.closing .actions {
+  margin-top: 28px;
+}
+
+/* Text wrapping and browser surfaces */
+p,
+li {
+  text-wrap: pretty;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+
+html {
+  scrollbar-color: var(--rule) var(--bg);
+}
+
+/* Skills and intro line up with the entry titles (96px period column + 16px gap) */
+@media (min-width: 561px) {
+  .skills,
+  .more,
+  .section-intro {
+    margin-left: 112px;
+  }
+}
+
 /* Responsive */
 @media (max-width: 900px) {
   .hero {
@@ -568,6 +711,11 @@ p {
     gap: 4px;
   }
 
+  .section > h2 {
+    color: var(--ink);
+    font-size: 16px;
+  }
+
   .t-bar > span:first-child {
     display: none;
   }
@@ -601,8 +749,24 @@ p {
   .nav,
   .term,
   .status,
-  .footer {
+  .closing,
+  .footer,
+  .button-primary svg {
     display: none;
+  }
+
+  /* Paper has no links: print the address next to each one */
+  .actions a::after {
+    content: " (" attr(href) ")";
+    font-weight: 400;
+    color: var(--muted);
+  }
+
+  .button-primary {
+    padding: 0;
+    min-height: 0;
+    background: none;
+    color: var(--ink);
   }
 
   .hero {

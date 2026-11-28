@@ -12,10 +12,10 @@ import { Terminal } from "./terminal";
 
 const { education, experience, extras, languages, profile, projects, skills } = content;
 
-function entryList(entries: Entry[]): HTMLElement {
+function entryList(entries: Entry[], compact = false): HTMLElement {
   return h(
     "ol",
-    { class: "entries" },
+    { class: compact ? "entries entries-compact" : "entries" },
     ...entries.map((e) =>
       h(
         "li",
@@ -26,7 +26,10 @@ function entryList(entries: Entry[]): HTMLElement {
           { class: "entry-body" },
           h("h3", {}, e.title),
           h("p", { class: "entry-place" }, e.place),
-          e.points.length > 0 && h("ul", { class: "entry-points" }, ...e.points.map((p) => h("li", {}, p))),
+          e.points.length > 0 &&
+            (compact
+              ? h("p", { class: "entry-summary" }, e.points.join(" · "))
+              : h("ul", { class: "entry-points" }, ...e.points.map((p) => h("li", {}, p)))),
           e.tags && h("ul", { class: "tags", "aria-label": t.tagsLabel }, ...e.tags.map((tag) => h("li", {}, tag))),
           e.link && externalLink(e.link.label + " →", e.link.href, "entry-link"),
         ),
@@ -37,6 +40,25 @@ function entryList(entries: Entry[]): HTMLElement {
 
 function section(id: string, title: string, ...content: (HTMLElement | false)[]): HTMLElement {
   return h("section", { id, class: "section", "aria-labelledby": `${id}-title` }, h("h2", { id: `${id}-title` }, title), ...content.filter(Boolean) as HTMLElement[]);
+}
+
+/** The one primary action of the page: open the homelab repo. */
+function primaryButton(label: string, href: string): HTMLElement {
+  const a = externalLink(label, href, "button-primary");
+  a.append(arrowIcon());
+  return a;
+}
+
+function arrowIcon(): SVGElement {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  for (const [k, v] of Object.entries({ viewBox: "0 0 24 24", width: "16", height: "16", fill: "none", stroke: "currentColor", "stroke-width": "1.75", "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true" })) svg.setAttribute(k, v);
+  for (const d of ["M7 17 17 7", "M7 7h10v10"]) {
+    const path = document.createElementNS(ns, "path");
+    path.setAttribute("d", d);
+    svg.append(path);
+  }
+  return svg;
 }
 
 const terminal = new Terminal();
@@ -50,13 +72,17 @@ const hero = h(
     h(
       "p",
       { class: "status" },
-      h("span", { class: "status-dot", "aria-hidden": "true" }),
       `${profile.availability} · ${profile.location}`,
     ),
     h("h1", {}, profile.name),
     h("p", { class: "role" }, profile.role),
     ...profile.summary.map((s) => h("p", { class: "summary" }, s)),
-    h("ul", { class: "links" }, ...profile.links.map((l) => h("li", {}, externalLink(l.label, l.href)))),
+    h(
+      "div",
+      { class: "actions" },
+      primaryButton(profile.repo.label, profile.repo.href),
+      h("ul", { class: "links" }, ...profile.links.map((l) => h("li", {}, externalLink(l.label, l.href)))),
+    ),
   ),
   terminal.root,
 );
@@ -100,6 +126,20 @@ const more = h(
   h("div", {}, h("h3", {}, t.sections.interests), h("p", {}, extras.interests.join(" · "))),
 );
 
+const linkedin = profile.links.find((l) => l.label === "LinkedIn")!;
+const closing = h(
+  "section",
+  { class: "closing", "aria-labelledby": "closing-title" },
+  h("h2", { id: "closing-title" }, t.closing.title),
+  h("p", {}, t.closing.text),
+  h(
+    "div",
+    { class: "actions" },
+    primaryButton(profile.repo.label, profile.repo.href),
+    externalLink(t.closing.contact, linkedin.href, "secondary-link"),
+  ),
+);
+
 const footer = h(
   "footer",
   { class: "footer" },
@@ -117,9 +157,10 @@ app.replaceChildren(
   nav,
   hero,
   section("projets", t.nav.projets, entryList(projects)),
-  section("experience", t.nav.experience, entryList(experience)),
+  section("experience", t.nav.experience, h("p", { class: "section-intro" }, t.experienceIntro), entryList(experience, true)),
   section("competences", t.nav.competences, skillsGrid, more),
   section("formation", t.nav.formation, entryList(education)),
+  closing,
   footer,
 );
 
